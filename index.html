@@ -1,0 +1,90 @@
+function clearForm() {
+ ["name","phone","work","meter","amount",
+ "paid","start","end","description"].forEach(
+ id => $(id).value = ""
+ );
+ editIndex = -1;
+ $("cancel").style.display = "none";
+}
+
+function cancelEdit() {
+ clearForm();
+}
+
+function editData(i) {
+ let c = data[i];
+
+ ["name","phone","work","meter","amount",
+ "paid","start","end","description"].forEach(id => {
+  $(id).value = c[id] ?? "";
+ });
+
+ editIndex = i;
+ $("cancel").style.display = "inline-block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteData(i) {
+ if(confirm("این مشتری حذف شود؟")) {
+  data.splice(i,1);
+  save();
+  clearForm();
+ }
+}
+
+function showData() {
+ let list = $("list");
+ list.innerHTML = "";
+
+ let search = $("search").value.trim().toLowerCase();
+
+ data.forEach((c,i) => {
+  if(!c.name.toLowerCase().includes(search)) return;
+
+  let row = document.createElement("tr");
+
+  let values = [
+   i+1,c.name,c.phone,c.work,
+   c.meter+" متر",
+   money(c.amount),
+   money(c.paid),
+   money(c.amount-c.paid),
+   c.start,c.end,c.description
+  ];
+
+  values.forEach(v => {
+   let td = document.createElement("td");
+   td.textContent = v ?? "";
+   row.appendChild(td);
+  });
+
+  let td = document.createElement("td");
+
+  let edit = document.createElement("button");
+  edit.textContent = "ویرایش";
+  edit.className = "edit";
+  edit.onclick = () => editData(i);
+
+  let del = document.createElement("button");
+  del.textContent = "حذف";
+  del.className = "delete";
+  del.onclick = () => deleteData(i);
+
+  td.append(edit,del);
+  row.appendChild(td);
+  list.appendChild(row);
+ });
+
+ let total = data.reduce((s,c)=>s+c.amount,0);
+ let paid = data.reduce((s,c)=>s+c.paid,0);
+
+ $("count").textContent = money(data.length);
+ $("total").textContent = money(total);
+ $("paidTotal").textContent = money(paid);
+ $("debt").textContent = money(total-paid);
+}
+
+showData();
+</script>
+</body>
+</html>
